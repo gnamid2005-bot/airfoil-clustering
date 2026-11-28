@@ -8,7 +8,7 @@ The raw coordinate archive comes from the UIUC Airfoil Data Site Selig-format co
 
 The repository owner confirmed that the data and project materials may be included in this public repository. The original archive is preserved at `airfoils/raw/coord_seligFmt.zip`, and the extracted directory contains 1,665 `.dat` files.
 
-`src/download_airfoils.py` records the download URL and performs path-safe ZIP extraction.
+`scripts/01_data/download_airfoils.py` records the download URL and performs path-safe ZIP extraction.
 
 ## Processed datasets
 
@@ -31,7 +31,7 @@ The associated preprocessing functions are in `src/airfoil_data.py`.
 - Pinned trailing- and leading-edge correspondence
 - Used by the main registration, PCA/GMM, cluster-shape, and cross-`K` analyses
 
-The Gabriel construction inspected 1,665 raw files. The saved development report records that 1,657 passed the initial scalar filter and 1,652 remained after the no-repair geometry validation. The exact parser, validation rules, exclusions, and registration implementation are in `src/gabriel_pinned_registration.py` and `src/run_gabriel_pinned_registration_dev.py`.
+The Gabriel construction inspected 1,665 raw files. The saved development report records that 1,657 passed the initial scalar filter and 1,652 remained after the no-repair geometry validation. The exact parser, validation rules, exclusions, and registration implementation are in `src/gabriel_pinned_registration.py` and `scripts/01_data/run_gabriel_pinned_registration_dev.py`.
 
 ## Other retained data artifacts
 

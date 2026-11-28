@@ -46,19 +46,27 @@ The registration method and scientific decisions were developed in the wider MAR
 
 ```text
 .
-├── data/                    # Raw UIUC files and processed NumPy datasets
+├── src/                             # Shared preprocessing and registration code
+├── scripts/
+│   ├── 01_data/                     # Download data and build the 1,652-contour dataset
+│   ├── 02_kmeans/                   # K-means fits and stability
+│   ├── 03_registration_pca_gmm/     # Global-mean registration, PCA, and GMM grid
+│   ├── 04_template_evaluation/      # Template registration and deformation metrics
+│   ├── 05_stability/                # Stability across q and membership across K
+│   └── 06_figures/                  # Poster-figure reproduction
+├── archive/                         # Earlier, alternative, and exploratory experiments
+├── data/                            # Raw UIUC files and processed NumPy datasets
+├── outputs/                         # Saved tables, labels, templates, audits, and model artifacts
 ├── figures/
-│   ├── poster/              # Figures used in, or directly underlying, the poster
-│   └── generated/           # Figures produced by the lightweight figure script
-├── outputs/                 # Curated tables, labels, templates, audits, and model artifacts
-├── poster/                  # A1 research poster
-├── scripts/                 # Analysis, downstream evaluation, and plotting programs
-├── src/                     # Data, registration, clustering, and validation code
-├── tests/                   # Preserved unit test from the research workspace
-├── CODE_MAP.md              # Guide to the main analysis programs
-├── FIGURE_MANIFEST.md       # Poster figure provenance
-└── VALIDATION.md            # Checks performed while preparing this repository
+│   ├── poster/                      # Preserved poster figures
+│   └── generated/                   # Figures redrawn by the reproduction script
+├── poster/                          # A1 research poster
+├── references/                      # Reference registration implementation
+├── tests/
+└── docs/                            # Code map, figure provenance, validation, and file moves
 ```
+
+Start with [docs/CODE_MAP.md](docs/CODE_MAP.md). If you are looking for a file from the earlier layout, see [docs/FILE_MOVES.md](docs/FILE_MOVES.md). Run all commands from the repository root.
 
 ## Data
 
@@ -82,10 +90,10 @@ pip install -r requirements.txt
 Then run:
 
 ```bash
-python scripts/reproduce_poster_figures.py
+python scripts/06_figures/reproduce_poster_figures.py
 ```
 
-The script redraws the poster charts from saved CSV/NPY/NPZ artifacts and writes them to `figures/generated/`. It does not rerun registration or refit PCA/GMM models. The original experiment programs are retained in `src/` and `scripts/` for inspection.
+The script redraws the poster charts from saved CSV/NPY/NPZ artifacts and writes them to `figures/generated/`. It does not rerun registration or refit PCA/GMM models. The main analysis programs are in `scripts/`, with shared code in `src/`. Earlier experiments are kept in `archive/` for inspection.
 
 ## Scope of the included outputs
 
