@@ -1,35 +1,32 @@
 # Repository validation
 
-This file records checks performed while assembling the public repository. It distinguishes figure-level verification from full end-to-end reproducibility.
+This file records checks on the repository. Passing these checks does not mean the full analysis has been reproduced from scratch.
 
-## Status
+## Checks after reorganization (28 November 2026)
 
-**PASS for the curated data package and lightweight poster-figure workflow.**
-
-The following commands completed successfully on 19 November 2026:
+The following commands completed successfully in a separate copy of the repository, using Python 3.13.9 and the package versions in `requirements.txt`. The packages came from an existing environment. A fresh installation was not tested.
 
 ```bash
-python3 scripts/06_figures/reproduce_poster_figures.py
-python3 -m compileall -q src scripts tests
-python3 -m unittest discover -s tests -v
+python scripts/06_figures/reproduce_poster_figures.py
+python -m compileall -q src scripts archive tests
+python -m unittest discover -s tests -v
 shasum -a 256 -c data/checksums.sha256
 shasum -a 256 -c ARTIFACTS.sha256
 ```
 
-The figure command was run twice after visual inspection and correction of the two newly reconstructed charts. It regenerated all expected files in `figures/generated/`. The original cluster-mean and Sankey plotting programs each reported `PASS`. All three retained unit tests passed.
+- Both checksum lists passed before and after the figures were redrawn. The figure script changed only files in `figures/generated/`.
+- Ten of the 11 redrawn figures matched the included versions pixel for pixel. Figure 05 was one pixel different in width. The code from before the reorganization produced the same version of Figure 05 in this environment, so the reorganization did not cause the difference.
+- All ten unit tests passed. Seven cover contour resampling, deformation metrics, the B-spline velocity field, BIC/ICL, saved sample counts, and q-selection rules. The other three cover job-name matching.
+- Of the 79 Python programs in `src/`, `scripts/`, and `archive/`, 73 loaded successfully. The other six need modules that are not in this repository. See [archive/README.md](../archive/README.md). Loading a program does not run its analysis.
 
-## Included checks
+## Checksum coverage
 
-- Poster figures were traced to saved image files and plotting programs in the original research workspace.
-- Raw and processed data were copied without modifying the originals.
-- The two distinct sample universes (`N=1654` and `N=1652`) are documented rather than combined.
-- Direct plot inputs, assignments, templates, PCA/GMM tables, configuration files, and validation reports were retained.
-- Large per-airfoil registration checkpoint directories were excluded because they are intermediate caches and are not read by the poster plotting code.
-- SHA-256 manifests are included for data and repository artifacts.
-- A text-file scan found no credentials, private keys, access tokens, email addresses, or remaining user-specific absolute paths.
-- No retained file is larger than 90 MB; the largest retained scientific artifact is the global-mean registration coefficient matrix at approximately 22 MB.
+`data/checksums.sha256` covers the data files. `ARTIFACTS.sha256` covers saved outputs, poster figures, the poster, and the reference implementation. Checksums for files already in the list were kept, not recalculated. Four files from the fixed q = 20 experiment were added. Code is tracked by Git, and regenerated figures can vary by environment, so neither is included in `ARTIFACTS.sha256`.
 
-## Reproducibility boundary
+## Not checked
 
-Running `scripts/06_figures/reproduce_poster_figures.py` tests the lightweight figure workflow only. It does not establish that the expensive registration, PCA, and GMM experiments reproduce from scratch on another machine. Those experiment programs and their saved audits are included, but a clean end-to-end rerun has not been claimed.
+Registration, PCA, and the full GMM grid were not rerun. The unit test fits only a small synthetic GMM. These checks do not resolve the q-selection question or show that K caused the drop near K = 8. See the limitations in the [main README](../README.md#limitations).
 
+## Earlier checks (19 November 2026)
+
+When the repository was first assembled, the figure script ran successfully, the three tests present at the time passed, and poster figures were traced to their source files and plotting code. Raw and processed data were copied without changing the originals. The two dataset sizes (1,654 and 1,652) were documented separately. Large per-airfoil registration checkpoints were excluded.

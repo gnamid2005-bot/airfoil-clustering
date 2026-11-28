@@ -1,6 +1,6 @@
 """Plot saved Gabriel airfoil clusters for K=1..11 without fitting anything."""
 from __future__ import annotations
-import csv, hashlib, json, os
+import argparse, csv, hashlib, json, os
 from pathlib import Path
 os.environ.setdefault("MPLCONFIGDIR","/tmp/mpl-gabriel-k1-k11")
 import matplotlib
@@ -94,4 +94,8 @@ def main():
  audit={"status":"PASS" if all(checks.values()) else "FAIL","checks":checks,"N":N,"points_per_contour":200,"q_by_K":Q,"axis_limits":{"x":xlim,"y":ylim},"subsampling":{"threshold":150,"maximum_displayed":150,"seed":SEED},"cluster_sizes":{str(k):sizes[k].tolist() for k in sizes},"size_order_raw_labels":{str(k):orders[k] for k in orders},"assignment_sources":sources,"source_hashes":after}
  (OUT/"audit/validation.json").write_text(json.dumps(audit,indent=2)+"\n");(OUT/"validation.json").write_text(json.dumps(audit,indent=2)+"\n")
  print(json.dumps({"status":audit["status"],"q_by_K":Q,"cluster_sizes":audit["cluster_sizes"],"output":str(OUT)},indent=2))
-if __name__=="__main__":main()
+if __name__=="__main__":
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument("--output-dir",type=Path,default=OUT,help="where to write results (default: the saved outputs folder)")
+ OUT=parser.parse_args().output_dir.resolve()
+ main()

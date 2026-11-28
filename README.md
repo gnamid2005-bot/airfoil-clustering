@@ -93,13 +93,27 @@ Then run:
 python scripts/06_figures/reproduce_poster_figures.py
 ```
 
-The script redraws the poster charts from saved CSV/NPY/NPZ artifacts and writes them to `figures/generated/`. It does not rerun registration or refit PCA/GMM models. The main analysis programs are in `scripts/`, with shared code in `src/`. Earlier experiments are kept in `archive/` for inspection.
+The pinned versions were checked with Python 3.13.9.
+
+The script redraws the poster charts from saved CSV/NPY/NPZ artifacts and writes them to `figures/generated/`. It leaves saved outputs unchanged. It does not rerun registration or refit PCA/GMM models. The main analysis programs are in `scripts/`, with shared code in `src/`. Earlier experiments are kept in `archive/` for inspection.
+
+Run the tests and check the saved files with:
+
+```bash
+python -m unittest discover -s tests -v
+shasum -a 256 -c data/checksums.sha256
+shasum -a 256 -c ARTIFACTS.sha256
+```
+
+See [docs/VALIDATION.md](docs/VALIDATION.md) for what these checks cover.
 
 ## Scope of the included outputs
 
 The repository includes the data and scientific artifacts needed to inspect the analysis and recreate the poster figures: model-selection grids, PCA state, the global-mean coefficient matrix, assignments, templates, summary tables, audits, and figure inputs.
 
 Per-airfoil registration checkpoint directories and the ten large branch-level coefficient matrices are not included. They were approximately 1 GB of mechanically generated intermediate files and are not inputs to the poster plotting scripts. Their generation code, configurations, summaries, and validation reports are included.
+
+A supplementary fixed q = 20 experiment is summarised in [outputs/gabriel_gmm_q20_registration](outputs/gabriel_gmm_q20_registration/README.md). It used coordinate PCA rather than registration coefficients, so it is not a controlled comparison for the main GMM results.
 
 ## Limitations
 

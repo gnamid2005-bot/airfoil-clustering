@@ -1,6 +1,6 @@
 """Revise only the visual encoding of the saved Gabriel K=8..11 Sankey."""
 from __future__ import annotations
-import csv, hashlib, json, os
+import argparse, csv, hashlib, json, os
 from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR","/tmp/mpl-gabriel-sankey-lineage")
@@ -16,6 +16,7 @@ ROOT=Path(__file__).resolve().parents[2]
 SRC=ROOT/"outputs/gabriel_big_registration_k8_k11"
 OUT=ROOT/"outputs/gabriel_cross_k_cluster_evolution"
 FIG=OUT/"figures";TAB=OUT/"tables"
+SAVED_TAB=TAB  # Saved contingency tables are always read from here.
 PAIRS={8:27,9:14,10:17,11:15};ADJ=((8,9),(9,10),(10,11));N=1652
 BASE=["#2B6CB0","#D97706","#2F855A","#C2415D","#7C3AED","#0F766E","#A16207","#64748B"]
 
@@ -39,7 +40,7 @@ def main():
  matrices={};flows=[]
  for a,b in ADJ:
   m=np.zeros((a,b),int);np.add.at(m,(labels[a],labels[b]),1);matrices[(a,b)]=m
-  old=np.loadtxt(TAB/f"contingency_K{a}_K{b}.csv",delimiter=",",skiprows=1,usecols=range(1,b+1))
+  old=np.loadtxt(SAVED_TAB/f"contingency_K{a}_K{b}.csv",delimiter=",",skiprows=1,usecols=range(1,b+1))
   if not np.array_equal(m,old):raise RuntimeError(f"flow count drift K{a}->K{b}")
   for i in range(a):
    for j in range(b):
@@ -108,4 +109,9 @@ def main():
  after={str(p.relative_to(ROOT)):sha(p) for p in srcs};checks={"cluster_sizes_unchanged":True,"flow_counts_unchanged":True,"adjacent_flow_totals_1652":all(m.sum()==N for m in matrices.values()),"raw_labels_unchanged":before==after,"columns_size_descending":all(all(np.bincount(labels[k],minlength=k)[orders[k][i]]>=np.bincount(labels[k],minlength=k)[orders[k][i+1]] for i in range(k-1)) for k in PAIRS),"lineage_from_overlap_not_labels":True,"dominant_continuations_same_colour":all(color[b][j]==color[a][parent[b][j]] for a,b in ADJ for i,js in {x:[y for y in range(b) if parent[b][y]==x] for x in range(a)}.items() if js for j in [max(js,key=lambda y:(matrices[(a,b)][i,y],-y))]),"no_PCA_GMM_registration":True,"original_sankey_not_overwritten":(FIG/"cluster_evolution_sankey.png").exists()}
  (OUT/"audit/sankey_lineage_revision_validation.json").write_text(json.dumps({"status":"PASS" if all(checks.values()) else "FAIL","checks":checks,"source_assignment_hashes":before,"flow_totals":{f"K{a}_K{b}":int(matrices[(a,b)].sum()) for a,b in ADJ},"colour_rule":"K8 distinct base colours; child inherits dominant-parent lineage; largest-flow child gets exact parent colour; additional children get progressively lighter shades; merges use largest-source parent with no blending","ordering_rule":"cluster size descending within every K; raw label breaks exact ties"},indent=2)+"\n")
  print(json.dumps({"status":"PASS" if all(checks.values()) else "FAIL","orders":{str(k):[(c,int(np.bincount(labels[k],minlength=k)[c])) for c in orders[k]] for k in PAIRS},"lineage_mapping":mappings,"outputs":[str(png),str(pdf)]},indent=2))
-if __name__=="__main__":main()
+if __name__=="__main__":
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument("--output-dir",type=Path,default=OUT,help="where to write results (default: the saved outputs folder)")
+ OUT=parser.parse_args().output_dir.resolve();FIG=OUT/"figures";TAB=OUT/"tables"
+ for d in (FIG,TAB,OUT/"audit"):d.mkdir(parents=True,exist_ok=True)
+ main()

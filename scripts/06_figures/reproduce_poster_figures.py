@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/mpl-airfoil-clustering-github")
@@ -162,19 +163,24 @@ def adjacent_q_stability() -> None:
 
 
 def original_geometry_figures() -> None:
-    scripts = (
-        ROOT / "scripts/06_figures/plot_gabriel_airfoil_clusters_k1_k11.py",
-        ROOT / "scripts/06_figures/revise_gabriel_sankey_lineage_colours.py",
+    """Run the geometry scripts in a temporary folder so saved outputs stay unchanged."""
+    jobs = (
+        (
+            "plot_gabriel_airfoil_clusters_k1_k11.py",
+            "figures/overview/airfoil_cluster_means_K01_K11_poster_overview.png",
+            "07_airfoil_cluster_means_K01_K11.png",
+        ),
+        (
+            "revise_gabriel_sankey_lineage_colours.py",
+            "figures/cluster_evolution_sankey_lineage_colours.png",
+            "08_cluster_evolution_sankey.png",
+        ),
     )
-    for script in scripts:
-        subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True)
-
-    copies = {
-        ROOT / "outputs/gabriel_airfoil_cluster_shapes_k1_k11/figures/overview/airfoil_cluster_means_K01_K11_poster_overview.png": OUT / "07_airfoil_cluster_means_K01_K11.png",
-        ROOT / "outputs/gabriel_cross_k_cluster_evolution/figures/cluster_evolution_sankey_lineage_colours.png": OUT / "08_cluster_evolution_sankey.png",
-    }
-    for source, destination in copies.items():
-        shutil.copy2(source, destination)
+    for script, figure, name in jobs:
+        with tempfile.TemporaryDirectory() as tmp:
+            command = [sys.executable, str(Path(__file__).with_name(script)), "--output-dir", tmp]
+            subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+            shutil.copy2(Path(tmp) / figure, OUT / name)
 
 
 def main() -> None:

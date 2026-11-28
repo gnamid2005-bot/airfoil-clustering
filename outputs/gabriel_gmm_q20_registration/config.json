@@ -1,0 +1,80 @@
+{
+  "K": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "dataset": "data/airfoils/processed_gabriel/airfoils_pinned_arclength_n200.npz",
+  "diagnostic_resolution": 101,
+  "experiment": "Gabriel fixed-q=20 GMM-template registration",
+  "pca": {
+    "cumulative_explained_variance": 0.9997185629910827,
+    "fit": "sklearn PCA randomized, fitted only on training shapes; cached pca_q100 first 20 components",
+    "flatten_order": "C",
+    "full_scores_shape": [
+      1652,
+      20
+    ],
+    "heldout_count": 330,
+    "heldout_reconstruction_mse": 2.0559899602806943e-07,
+    "heldout_scores_shape": [
+      330,
+      20
+    ],
+    "input_shape": [
+      1652,
+      400
+    ],
+    "q": 20,
+    "split_seed": 20260813,
+    "train_count": 1322,
+    "train_scores_shape": [
+      1322,
+      20
+    ]
+  },
+  "protected_before": {
+    "dataset": "f357610c338b7a820c1f09522052d29951e9e62e41d3faffc61de19621995e33",
+    "kmeans": [
+      "44eb809b33e5bf2d548abd6665352bce6851a3941cc3ce6f2173cc8627899563",
+      13315,
+      273555678
+    ],
+    "qsensitivity": [
+      "1b4b41aec828d78a8acf7640a88b12ce5be60adedef93103f9eb3db9c69bf213",
+      6415,
+      49589229
+    ],
+    "variable_q": [
+      "ccd8cb923ab1de285d1bb7c9177af51656e16e9539af01c9b4c2d8828e1c94da",
+      13246,
+      266744780
+    ]
+  },
+  "q": 20,
+  "registration_config": {
+    "grid_n": 30,
+    "grid_xlim": [
+      -0.05,
+      1.05
+    ],
+    "grid_ylim": [
+      -0.35,
+      0.35
+    ],
+    "lambda_init": 0.1,
+    "line_search": "strong_wolfe",
+    "max_lbfgs_iterations_per_cycle": 100,
+    "n_cycles": 8,
+    "regularisation_fraction": 0.2,
+    "rk_steps": 5,
+    "tolerance_change": 1e-14,
+    "tolerance_grad": 1e-14
+  },
+  "workers": 4
+}
