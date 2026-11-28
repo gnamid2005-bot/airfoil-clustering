@@ -4,8 +4,6 @@ This repository presents a [MARS summer research project](https://www.lancaster.
 
 The repository contains the research poster, raw and processed datasets, selected source code, model-selection and validation results, and scripts for reproducing the poster figures.
 
-The repository contains the research poster, the raw and processed data used by the analysis, selected source code from the original research workspace, model-selection and validation artifacts, and scripts for recreating the poster figures.
-
 ![Airfoil cluster means](figures/poster/07_airfoil_cluster_means_K01_K11.png)
 
 ## Research question
@@ -27,12 +25,16 @@ The project also asks whether adding more registration templates reduces the def
 
 ## Key findings
 
-- **Multiple shape-specific templates can reduce registration deformation.** Initial K-means experiments showed that cluster-specific mean templates reduced both Dirichlet energy and average SVF magnitude as the number of templates increased. Subsequent physical-cost analysis suggested a reduction in deformation cost around K = 8, followed by a relative plateau through K = 11.
-- **Registration-derived deformation features reveal distinct airfoil shape families.** PCA and GMM clustering of registration-derived SVF coefficients identified recurring patterns of geometric variation among the 1,652 airfoils. Cluster-mean visualisations showed broad shape families that became more finely separated as the number of components increased.
+- **Multiple shape-specific templates reduced registration deformation in this dataset.** With K-means mean templates, average Dirichlet energy fell from 0.0154 at K = 2 to 0.0057 at K = 9, and average SVF magnitude also fell at every step. The templates were computed from the same airfoils that were registered, so this does not test generalisation to unseen airfoils or identify a preferred number of templates.
+- **The GMM drop near K = 8 is exploratory.** Average Dirichlet energy fell from 0.0176 at K = 7 (q = 5) to 0.0068 at K = 8 (q = 27). The q-selection rule also changed between these two points, so the drop cannot be attributed to K alone. Energy was similar across K = 8–11 (0.0068–0.0072), but q still varied and SVF magnitude was less flat. These results do not establish a threshold at K = 8 or a best K.
+- **The GMM templates did not lower Dirichlet energy relative to K-means.** Over K = 2–9, where both were evaluated, K-means templates had lower average Dirichlet energy at every K. The two methods cluster different features with different objectives, so this comparison does not rank their overall clustering quality.
+- **Registration-derived deformation features reveal distinct airfoil shape families.** PCA and GMM clustering of registration-derived SVF coefficients identified recurring patterns of geometric variation among the airfoils. The PCA/GMM analysis used 1,651 valid global-mean registrations (1,322 for fitting and 329 held out). Cluster-mean visualisations showed broad shape families that became more finely separated as the number of components increased.
 - **Clustering results depend on model complexity.** BIC, ICL, and held-out log likelihood favoured different GMM component counts depending on the retained PCA dimension. Adjacent-dimension ARI analysis also showed changes in cluster assignments, indicating that no single clustering configuration was consistently preferred across all criteria.
 * **Major shape families persist despite further subdivisions.** Cluster-mean and alluvial visualisations across K = 8–11 showed that several major shape families remained recognisable, while additional components introduced finer subdivisions and reassigned some airfoils.
 
-Overall, the results suggest that data-driven shape families offer a promising basis for selecting registration templates, although further controlled comparisons are needed to determine the most appropriate number of templates.
+Overall, this is an exploratory study. The K-means results support using multiple templates to reduce deformation within this dataset. Registration-feature GMMs are useful for exploring shape families, but their results depend on the PCA dimension, and the number of templates remains undetermined.
+
+The poster is preserved as originally produced. Its statement that deformation falls until about K = 8 and then plateaus should be read with the qualifications above.
 
 ## My contributions
 
@@ -94,8 +96,9 @@ Per-airfoil registration checkpoint directories and the ten large branch-level c
 ## Limitations
 
 - The early K-means inertia figure uses 1,654 airfoils, while the main Gabriel pipeline uses 1,652 airfoils selected through a separate validation procedure. Results from these two datasets should not be treated as if they came from an identical sample.
-- The single-global-mean registration experiment recorded 1,651 diagnostically valid registrations out of 1,652; downstream code explicitly records the excluded case where applicable.
-- The combined `K=2–11` deformation figure uses different `q`-selection interpretations for `K=2–7` and `K=8–11`.
+- The global-mean registration of `fx79w660a.dat` was diagnostically invalid, so it was excluded from the 1,651-row coefficient matrix and its 1,322/329 fitting/held-out split. Its saved registration was later projected and assigned by the fitted GMMs, so the assignments, template means, and cluster figures cover all 1,652 airfoils.
+- The combined `K=2–11` deformation figure changes q-selection rule at K = 8. K = 2–7 use the leftmost q selected by BIC or ICL over the full range (q = 1, 89, 5, 3, 2, 5). K = 8–11 use the leftmost such q above 10 (q = 27, 14, 17, 15). The `q > 10` cutoff and the BIC-or-ICL rule are working interpretations that have not been confirmed with the project supervisor. Separating the effects of K and q requires registration-coefficient GMMs compared across K at the same fixed q values, with repeated clustering seeds.
+- Error bars on the deformation figures show variation across airfoils. They do not include uncertainty from refitting clusters or changing q.
 - BIC, ICL, held-out likelihood, cluster stability, and physical deformation cost answer different questions and need not select the same model.
 - Deformation energy and SVF magnitude are registration diagnostics, not lift, drag, or other aerodynamic measurements.
 - The repository supports reproducing the poster figures from saved analysis outputs. The full registration pipeline is computationally intensive and has not been independently rerun end-to-end in a fresh environment.
