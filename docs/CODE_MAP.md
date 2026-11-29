@@ -33,6 +33,37 @@ The numbered folders under `scripts/` follow the main research workflow. Run com
 - `scripts/06_figures/revise_gabriel_sankey_lineage_colours.py`: final alluvial/Sankey rendering.
 - `scripts/06_figures/reproduce_poster_figures.py`: lightweight entry point for recreating the poster figures from saved artifacts.
 
+## Auxiliary programs
+
+These four programs stay beside the workflow they support, but the poster figures do not depend on them.
+
+- `scripts/04_template_evaluation/analyse_gabriel_big_registration_energy_magnitude.py`: further analysis of deformation energy and magnitude for `K=8–11`.
+- `scripts/04_template_evaluation/status_gabriel_big_registration_k2_k7_full_leftmost.py`: progress display for the `K=2–7` registration run.
+- `scripts/05_stability/analyse_gabriel_cross_k_assignment_stability.py`: comparison of assignments across `K` at the same PCA dimension.
+- `scripts/06_figures/plot_gabriel_airfoil_clusters_k1_k11_with_members.py`: alternative cluster-mean figure that also shows the cluster members.
+
+## Main programs that read earlier results
+
+Two main programs read results from archived experiments. The result folders below are not included in this repository, so neither program can be rerun from start to finish using only the included files. Redrawing the poster figures from the saved results is not affected.
+
+### Adjacent-q ARI
+
+`scripts/05_stability/run_gabriel_task2_assignment_consistency_refit.py` reads:
+
+- `outputs/gabriel_kulfan8_gmm/`, created by `archive/kulfan/run_gabriel_kulfan8_gmm.py`
+- `outputs/gabriel_kulfan8_gmm_k30/`, created by `archive/kulfan/run_gabriel_kulfan8_gmm_k30.py`
+
+The adjacent-q ARI values in the poster compare PCA-SVF assignments only; Kulfan assignments are not used to calculate them. The same program also compares PCA-SVF with Kulfan, and it reads the Kulfan files before writing `adjacent_q_ari.csv`. It therefore stops before writing that table if those files are missing.
+
+### The 1,652-contour dataset
+
+The `prepare` phase of `scripts/01_data/run_gabriel_pinned_registration_dev.py` reads:
+
+- `outputs/airfoil_registration_improvement/development_subset/`, created by `archive/early_airfoil/run_airfoil_registration_improvement.py`: the indices and filenames of the development cases, checked against a fixed list and matched to the new dataset
+- `outputs/airfoil_registration_improvement_stage2/direct_coordinate_mean/coordinates.npy`, created by `archive/early_airfoil/run_airfoil_registration_improvement_stage2.py`: the earlier mean, used only for a file hash that checks it has not changed
+
+Neither input is used to calculate the 1,652 contours or their global mean. The contours come from the raw coordinate files, and the mean is calculated from those contours. However, `prepare` stops at the start if the earlier mean is missing. If only the development-case files are missing, it stops after saving the contours but before saving the global mean. The resulting dataset and global mean are included under `data/airfoils/processed_gabriel/`.
+
 ## Additional research code
 
 `archive/` holds earlier, alternative, and exploratory work, including analyses used to check or extend the main workflow. See [archive/README.md](../archive/README.md) for the contents and known limitations.

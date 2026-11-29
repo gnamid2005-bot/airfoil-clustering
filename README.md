@@ -26,7 +26,7 @@ The project also asks whether adding more registration templates reduces the def
 ## Key findings
 
 - **Multiple shape-specific templates reduced registration deformation in this dataset.** With K-means mean templates, average Dirichlet energy fell from 0.0154 at K = 2 to 0.0057 at K = 9, and average SVF magnitude also fell at every step. The templates were computed from the same airfoils that were registered, so this does not test generalisation to unseen airfoils or identify a preferred number of templates.
-- **The GMM drop near K = 8 is exploratory.** Average Dirichlet energy fell from 0.0176 at K = 7 (q = 5) to 0.0068 at K = 8 (q = 27). The q-selection rule also changed between these two points, so the drop cannot be attributed to K alone. Energy was similar across K = 8–11 (0.0068–0.0072), but q still varied and SVF magnitude was less flat. These results do not establish a threshold at K = 8 or a best K.
+- **The GMM drop near K = 8 is exploratory.** Average Dirichlet energy fell from 0.0176 at K = 7 (q = 5) to 0.0068 at K = 8 (q = 27). K and q both changed between these two points, so the drop cannot be attributed to K alone. Energy was similar across K = 8–11 (0.0068–0.0072), but q still varied and SVF magnitude was less flat. These results do not establish a threshold at K = 8 or a best K.
 - **The GMM templates did not lower Dirichlet energy relative to K-means.** Over K = 2–9, where both were evaluated, K-means templates had lower average Dirichlet energy at every K. The two methods cluster different features with different objectives, so this comparison does not rank their overall clustering quality.
 - **Registration-derived deformation features reveal distinct airfoil shape families.** PCA and GMM clustering of registration-derived SVF coefficients identified recurring patterns of geometric variation among the airfoils. The PCA/GMM analysis used 1,651 valid global-mean registrations (1,322 for fitting and 329 held out). Cluster-mean visualisations showed broad shape families that became more finely separated as the number of components increased.
 - **Clustering results depend on model complexity.** BIC, ICL, and held-out log likelihood favoured different GMM component counts depending on the retained PCA dimension. Adjacent-dimension ARI analysis also showed changes in cluster assignments, indicating that no single clustering configuration was consistently preferred across all criteria.
@@ -34,7 +34,11 @@ The project also asks whether adding more registration templates reduces the def
 
 Overall, this is an exploratory study. The K-means results support using multiple templates to reduce deformation within this dataset. Registration-feature GMMs are useful for exploring shape families, but their results depend on the PCA dimension, and the number of templates remains undetermined.
 
-The poster is preserved as originally produced. Its statement that deformation falls until about K = 8 and then plateaus should be read with the qualifications above.
+The poster is preserved as originally produced. Please read it with these notes:
+
+- Its statement that deformation falls until about K = 8 and then plateaus should be read with the qualifications above.
+- Section 4 says that the leftmost post-spike rule "remains under review". The project supervisor has confirmed this rule for K = 8–11.
+- Section 4 also says that BIC and ICL generally increase for q = 1–10. It is the number of components they prefer that generally increases. The minimum BIC and ICL values generally decrease over this range, but values at different q should not be compared to choose q because the data dimension changes.
 
 ## My contributions
 
@@ -119,7 +123,7 @@ A supplementary fixed q = 20 experiment is summarised in [outputs/gabriel_gmm_q2
 
 - The early K-means inertia figure uses 1,654 airfoils, while the main Gabriel pipeline uses 1,652 airfoils selected through a separate validation procedure. Results from these two datasets should not be treated as if they came from an identical sample.
 - The global-mean registration of `fx79w660a.dat` was diagnostically invalid, so it was excluded from the 1,651-row coefficient matrix and its 1,322/329 fitting/held-out split. Its saved registration was later projected and assigned by the fitted GMMs, so the assignments, template means, and cluster figures cover all 1,652 airfoils.
-- The combined `K=2–11` deformation figure changes q-selection rule at K = 8. K = 2–7 use the leftmost q selected by BIC or ICL over the full range (q = 1, 89, 5, 3, 2, 5). K = 8–11 use the leftmost such q above 10 (q = 27, 14, 17, 15). The `q > 10` cutoff and the BIC-or-ICL rule are working interpretations that have not been confirmed with the project supervisor. Separating the effects of K and q requires registration-coefficient GMMs compared across K at the same fixed q values, with repeated clustering seeds.
+- The combined `K=2–11` deformation figure uses two q-selection rules. K = 8–11 use the leftmost post-spike rule, which the project supervisor has confirmed. It skips the initial rise in the preferred number of components. The code implements it as the smallest q > 10 at which BIC or ICL selects that K (q = 27, 14, 17, 15). The exploratory K = 2–7 extension instead searches the full range from q = 1 (q = 1, 89, 5, 3, 2, 5). The full-range rule would give the same q for K = 8 and K = 10, but q = 7 for K = 9 and q = 6 for K = 11. The rule difference therefore does not explain the drop from K = 7 to K = 8, but q still changes from 5 to 27. Separating the effects of K and q requires registration-coefficient GMMs compared across K at the same fixed q values, with repeated clustering seeds.
 - Error bars on the deformation figures show variation across airfoils. They do not include uncertainty from refitting clusters or changing q.
 - BIC, ICL, held-out likelihood, cluster stability, and physical deformation cost answer different questions and need not select the same model.
 - Deformation energy and SVF magnitude are registration diagnostics, not lift, drag, or other aerodynamic measurements.

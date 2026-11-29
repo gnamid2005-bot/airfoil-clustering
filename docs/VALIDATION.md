@@ -25,7 +25,7 @@ shasum -a 256 -c ARTIFACTS.sha256
 
 ## Not checked
 
-Registration, PCA, and the full GMM grid were not rerun. The unit test fits only a small synthetic GMM. These checks do not resolve the q-selection question or show that K caused the drop near K = 8. See the limitations in the [main README](../README.md#limitations).
+Registration, PCA, and the full GMM grid were not rerun. The unit test fits only a small synthetic GMM. These checks do not separate the effects of K and q or show that K caused the drop near K = 8. See the limitations in the [main README](../README.md#limitations).
 
 ## Earlier checks (19 November 2026)
 
