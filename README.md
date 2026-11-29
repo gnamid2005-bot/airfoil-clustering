@@ -1,12 +1,12 @@
+# Unsupervised Analysis of Aircraft Airfoil Shapes
+
 ## At a glance
 
-- **Question:** Can data-driven groups of airfoils provide better registration templates than one global mean?
+- **Question:** Can clustering help us find representative airfoil shapes to use as registration templates?
 - **Data:** 1,652 airfoils, each represented by 200 corresponding points.
 - **Methods:** SVF registration → PCA → GMM clustering, with coordinate-based K-means as a baseline.
 - **Main result:** PCA and GMM clustering of registration-derived deformation features revealed recurring airfoil shape families, and the cluster means were used as candidate registration templates. We examined four candidate numbers of templates (K = 8, 9, 10, and 11), but did not identify a single best K.
 - **More:** [Research poster](poster/MARS_Leo_poster_A1_landscape.pdf) · [My contributions](#my-contributions)
-
-# Unsupervised Analysis of Aircraft Airfoil Shapes
 
 This repository presents a [MARS summer research project](https://www.lancaster.ac.uk/mathematics-for-ai-in-real-world-systems/summer-internships/) on unsupervised learning for aircraft airfoil geometry. The project aims to identify groups of geometrically similar airfoils and use these groupings to guide the selection of representative registration templates. Using a dataset of 1,652 airfoils, each represented by 200 corresponding two-dimensional points, we explored registration-based deformation features, principal component analysis (PCA), K-means clustering, and Gaussian mixture models (GMMs). We compared candidate clustering configurations using statistical model-selection criteria and further evaluated potential registration templates through physical deformation measures.
 
@@ -60,9 +60,9 @@ This project was supervised by Gabriel Diaz-Aylwin and Dr Henry Moss. The regist
 
 ## Use and attribution
 
-This repository is shared to present a research project. It has no open-source licence. Public access does not by itself give permission to reuse its contents, except as allowed by GitHub's terms or applicable law. Third-party materials remain subject to their own terms.
+This repository is shared to present a research project. It has no open-source licence. Public access does not by itself give permission to reuse its contents, except as allowed by GitHub's terms or applicable law. Third-party materials remain subject to their own terms. 
+`references/pinned_registration.py` was written by Gabriel Diaz-Aylwin. The preprocessing and registration sections of `src/gabriel_pinned_registration.py` were transcribed from that reference. The file also includes additional validation and diagnostic code.
 
-`references/pinned_registration.py` was written by Gabriel Diaz-Aylwin. `src/gabriel_pinned_registration.py` implements the same registration approach and closely follows that reference. The raw airfoil coordinates come from the UIUC Airfoil Data Site.
 
 ## Repository structure
 
