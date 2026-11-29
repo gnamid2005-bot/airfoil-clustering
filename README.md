@@ -42,9 +42,13 @@ The poster is preserved as originally produced. Please read it with these notes:
 
 ## My contributions
 
-I wrote and organized Python workflows represented in this project workspace for data preparation, clustering experiments, evaluation, and figure generation. I also assembled the research artifacts into this public-facing repository.
+- **Research ideas:** Our initial K-means approach clustered contour coordinates and did not use deformation features. I helped propose combining clustering with registration-derived deformation features through PCA and Gaussian mixture models (GMMs).
+- **Research work:** I discussed the research aims and methods with my supervisors and carried out the resulting research tasks.
+- **Research poster:** I created the research poster, working on its analysis, text, and layout.
+- **Code:** I developed the Python workflows for data preparation, clustering, evaluation, and figure generation with help from AI coding tools, mainly Codex.
+- **Repository organization:** After the main research work, I used Claude mainly to help organize the project for this repository. This included restructuring the code, adding tests, checking the saved results, and revising the documentation, including how the findings and limitations are explained.
 
-The registration method and scientific decisions were developed in the wider MARS research setting. 
+This project was supervised by Gabriel Diaz-Aylwin and Dr Henry Moss. The registration method and wider scientific decisions were developed within the MARS research setting. 
 
 ## Use and attribution
 
