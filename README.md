@@ -4,8 +4,6 @@ This repository presents a [MARS summer research project](https://www.lancaster.
 
 The repository contains the research poster, raw and processed datasets, selected source code, model-selection and validation results, and scripts for reproducing the poster figures.
 
-The repository contains the research poster, the raw and processed data used by the analysis, selected source code from the original research workspace, model-selection and validation artifacts, and scripts for recreating the poster figures.
-
 ![Airfoil cluster means](figures/poster/07_airfoil_cluster_means_K01_K11.png)
 
 ## Research question
@@ -27,12 +25,20 @@ The project also asks whether adding more registration templates reduces the def
 
 ## Key findings
 
-- **Multiple shape-specific templates can reduce registration deformation.** Initial K-means experiments showed that cluster-specific mean templates reduced both Dirichlet energy and average SVF magnitude as the number of templates increased. Subsequent physical-cost analysis suggested a reduction in deformation cost around K = 8, followed by a relative plateau through K = 11.
-- **Registration-derived deformation features reveal distinct airfoil shape families.** PCA and GMM clustering of registration-derived SVF coefficients identified recurring patterns of geometric variation among the 1,652 airfoils. Cluster-mean visualisations showed broad shape families that became more finely separated as the number of components increased.
+- **Multiple shape-specific templates reduced registration deformation in this dataset.** With K-means mean templates, average Dirichlet energy fell from 0.0154 at K = 2 to 0.0057 at K = 9, and average SVF magnitude also fell at every step. The templates were computed from the same airfoils that were registered, so this does not test generalisation to unseen airfoils or identify a preferred number of templates.
+- **The GMM drop near K = 8 is exploratory.** Average Dirichlet energy fell from 0.0176 at K = 7 (q = 5) to 0.0068 at K = 8 (q = 27). K and q both changed between these two points, so the drop cannot be attributed to K alone. Energy was similar across K = 8–11 (0.0068–0.0072), but q still varied and SVF magnitude was less flat. These results do not establish a threshold at K = 8 or a best K.
+- **The GMM templates did not lower Dirichlet energy relative to K-means.** Over K = 2–9, where both were evaluated, K-means templates had lower average Dirichlet energy at every K. The two methods cluster different features with different objectives, so this comparison does not rank their overall clustering quality.
+- **Registration-derived deformation features reveal distinct airfoil shape families.** PCA and GMM clustering of registration-derived SVF coefficients identified recurring patterns of geometric variation among the airfoils. The PCA/GMM analysis used 1,651 valid global-mean registrations (1,322 for fitting and 329 held out). Cluster-mean visualisations showed broad shape families that became more finely separated as the number of components increased.
 - **Clustering results depend on model complexity.** BIC, ICL, and held-out log likelihood favoured different GMM component counts depending on the retained PCA dimension. Adjacent-dimension ARI analysis also showed changes in cluster assignments, indicating that no single clustering configuration was consistently preferred across all criteria.
 * **Major shape families persist despite further subdivisions.** Cluster-mean and alluvial visualisations across K = 8–11 showed that several major shape families remained recognisable, while additional components introduced finer subdivisions and reassigned some airfoils.
 
-Overall, the results suggest that data-driven shape families offer a promising basis for selecting registration templates, although further controlled comparisons are needed to determine the most appropriate number of templates.
+Overall, this is an exploratory study. The K-means results support using multiple templates to reduce deformation within this dataset. Registration-feature GMMs are useful for exploring shape families, but their results depend on the PCA dimension, and the number of templates remains undetermined.
+
+The poster is preserved as originally produced. Please read it with these notes:
+
+- Its statement that deformation falls until about K = 8 and then plateaus should be read with the qualifications above.
+- Section 4 says that the leftmost post-spike rule "remains under review". The project supervisor has confirmed this rule for K = 8–11.
+- Section 4 also says that BIC and ICL generally increase for q = 1–10. It is the number of components they prefer that generally increases. The minimum BIC and ICL values generally decrease over this range, but values at different q should not be compared to choose q because the data dimension changes.
 
 ## My contributions
 
@@ -40,23 +46,37 @@ I wrote and organized Python workflows represented in this project workspace for
 
 The registration method and scientific decisions were developed in the wider MARS research setting. 
 
+## Use and attribution
+
+This repository is shared to present a research project. It has no open-source licence. Public access does not by itself give permission to reuse its contents, except as allowed by GitHub's terms or applicable law. Third-party materials remain subject to their own terms.
+
+`references/pinned_registration.py` was written by Gabriel Diaz-Aylwin. `src/gabriel_pinned_registration.py` implements the same registration approach and closely follows that reference. The raw airfoil coordinates come from the UIUC Airfoil Data Site.
+
 ## Repository structure
 
 ```text
 .
-├── data/                    # Raw UIUC files and processed NumPy datasets
+├── src/                             # Shared preprocessing and registration code
+├── scripts/
+│   ├── 01_data/                     # Download data and build the 1,652-contour dataset
+│   ├── 02_kmeans/                   # K-means fits and stability
+│   ├── 03_registration_pca_gmm/     # Global-mean registration, PCA, and GMM grid
+│   ├── 04_template_evaluation/      # Template registration and deformation metrics
+│   ├── 05_stability/                # Stability across q and membership across K
+│   └── 06_figures/                  # Poster-figure reproduction
+├── archive/                         # Earlier, alternative, and exploratory experiments
+├── data/                            # Raw UIUC files and processed NumPy datasets
+├── outputs/                         # Saved tables, labels, templates, audits, and model artifacts
 ├── figures/
-│   ├── poster/              # Figures used in, or directly underlying, the poster
-│   └── generated/           # Figures produced by the lightweight figure script
-├── outputs/                 # Curated tables, labels, templates, audits, and model artifacts
-├── poster/                  # A1 research poster
-├── scripts/                 # Analysis, downstream evaluation, and plotting programs
-├── src/                     # Data, registration, clustering, and validation code
-├── tests/                   # Preserved unit test from the research workspace
-├── CODE_MAP.md              # Guide to the main analysis programs
-├── FIGURE_MANIFEST.md       # Poster figure provenance
-└── VALIDATION.md            # Checks performed while preparing this repository
+│   ├── poster/                      # Preserved poster figures
+│   └── generated/                   # Figures redrawn by the reproduction script
+├── poster/                          # A1 research poster
+├── references/                      # Reference registration implementation
+├── tests/
+└── docs/                            # Code map, figure provenance, validation, and file moves
 ```
+
+Start with [docs/CODE_MAP.md](docs/CODE_MAP.md). If you are looking for a file from the earlier layout, see [docs/FILE_MOVES.md](docs/FILE_MOVES.md). Run all commands from the repository root.
 
 ## Data
 
@@ -80,10 +100,22 @@ pip install -r requirements.txt
 Then run:
 
 ```bash
-python scripts/reproduce_poster_figures.py
+python scripts/06_figures/reproduce_poster_figures.py
 ```
 
-The script redraws the poster charts from saved CSV/NPY/NPZ artifacts and writes them to `figures/generated/`. It does not rerun registration or refit PCA/GMM models. The original experiment programs are retained in `src/` and `scripts/` for inspection.
+The pinned versions were checked with Python 3.13.9.
+
+The script redraws the poster charts from saved CSV/NPY/NPZ artifacts and writes them to `figures/generated/`. It leaves saved outputs unchanged. It does not rerun registration or refit PCA/GMM models. The main analysis programs are in `scripts/`, with shared code in `src/`. Earlier experiments are kept in `archive/` for inspection.
+
+Run the tests and check the saved files with:
+
+```bash
+python -m unittest discover -s tests -v
+shasum -a 256 -c data/checksums.sha256
+shasum -a 256 -c ARTIFACTS.sha256
+```
+
+See [docs/VALIDATION.md](docs/VALIDATION.md) for what these checks cover.
 
 ## Scope of the included outputs
 
@@ -91,11 +123,14 @@ The repository includes the data and scientific artifacts needed to inspect the 
 
 Per-airfoil registration checkpoint directories and the ten large branch-level coefficient matrices are not included. They were approximately 1 GB of mechanically generated intermediate files and are not inputs to the poster plotting scripts. Their generation code, configurations, summaries, and validation reports are included.
 
+A supplementary fixed q = 20 experiment is summarised in [outputs/gabriel_gmm_q20_registration](outputs/gabriel_gmm_q20_registration/README.md). It used coordinate PCA rather than registration coefficients, so it is not a controlled comparison for the main GMM results.
+
 ## Limitations
 
 - The early K-means inertia figure uses 1,654 airfoils, while the main Gabriel pipeline uses 1,652 airfoils selected through a separate validation procedure. Results from these two datasets should not be treated as if they came from an identical sample.
-- The single-global-mean registration experiment recorded 1,651 diagnostically valid registrations out of 1,652; downstream code explicitly records the excluded case where applicable.
-- The combined `K=2–11` deformation figure uses different `q`-selection interpretations for `K=2–7` and `K=8–11`.
+- The global-mean registration of `fx79w660a.dat` was diagnostically invalid, so it was excluded from the 1,651-row coefficient matrix and its 1,322/329 fitting/held-out split. Its saved registration was later projected and assigned by the fitted GMMs, so the assignments, template means, and cluster figures cover all 1,652 airfoils.
+- The combined `K=2–11` deformation figure uses two q-selection rules. K = 8–11 use the leftmost post-spike rule, which the project supervisor has confirmed. It skips the initial rise in the preferred number of components. The code implements it as the smallest q > 10 at which BIC or ICL selects that K (q = 27, 14, 17, 15). The exploratory K = 2–7 extension instead searches the full range from q = 1 (q = 1, 89, 5, 3, 2, 5). The full-range rule would give the same q for K = 8 and K = 10, but q = 7 for K = 9 and q = 6 for K = 11. The rule difference therefore does not explain the drop from K = 7 to K = 8, but q still changes from 5 to 27. Separating the effects of K and q requires registration-coefficient GMMs compared across K at the same fixed q values, with repeated clustering seeds.
+- Error bars on the deformation figures show variation across airfoils. They do not include uncertainty from refitting clusters or changing q.
 - BIC, ICL, held-out likelihood, cluster stability, and physical deformation cost answer different questions and need not select the same model.
 - Deformation energy and SVF magnitude are registration diagnostics, not lift, drag, or other aerodynamic measurements.
 - The repository supports reproducing the poster figures from saved analysis outputs. The full registration pipeline is computationally intensive and has not been independently rerun end-to-end in a fresh environment.
