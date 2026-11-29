@@ -60,9 +60,26 @@ This project was supervised by Gabriel Diaz-Aylwin and Dr Henry Moss. The regist
 
 ## Use and attribution
 
-This repository is shared to present a research project. It has no open-source licence. Public access does not by itself give permission to reuse its contents, except as allowed by GitHub's terms or applicable law. Third-party materials remain subject to their own terms. 
+This repository is shared to present a research project. It has no open-source licence. Public access does not by itself give permission to reuse its contents, except as allowed by GitHub's terms or applicable law. Third-party materials remain subject to their own terms.
+
 `references/pinned_registration.py` was written by Gabriel Diaz-Aylwin. The preprocessing and registration sections of `src/gabriel_pinned_registration.py` were transcribed from that reference. The file also includes additional validation and diagnostic code.
 
+The raw airfoil coordinates come from the UIUC Airfoil Data Site.
+
+## Code guide
+
+These four programs cover the main analysis:
+
+| Step | Program | What it does |
+|---|---|---|
+| 1. Prepare the data | [Dataset preparation](scripts/01_data/run_gabriel_pinned_registration_dev.py) | Builds 1,652 airfoil contours with 200 points each and calculates their global mean |
+| 2. Find shape groups | [Registration, PCA, and GMM](scripts/03_registration_pca_gmm/run_gabriel_globalmean_field_pca_gmm.py) | Registers the global mean to each airfoil, applies PCA to the deformation features, and compares GMMs across K and q |
+| 3. Evaluate templates | [Template registration for K = 8–11](scripts/04_template_evaluation/run_gabriel_big_registration_k8_k11.py) | Uses cluster means as templates and measures the deformation needed to match each airfoil |
+| 4. Check stability | [Cluster stability](scripts/05_stability/run_gabriel_task2_assignment_consistency_refit.py) | Measures how consistent the groups are as the PCA dimension q changes |
+
+Some file names reflect how the project developed. `gabriel` generally refers to work using the 200-point airfoil representation based on Gabriel Diaz-Aylwin's reference code. It does not mean that Gabriel wrote those files. `task2` is an internal name for the stability analysis. Some report text in the code and saved reports is in Chinese.
+
+See the [code map](docs/CODE_MAP.md) for the other programs and their dependencies.
 
 ## Repository structure
 
