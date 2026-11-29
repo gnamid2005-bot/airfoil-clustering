@@ -46,6 +46,12 @@ I wrote and organized Python workflows represented in this project workspace for
 
 The registration method and scientific decisions were developed in the wider MARS research setting. 
 
+## Use and attribution
+
+This repository is shared to present a research project. It has no open-source licence. Public access does not by itself give permission to reuse its contents, except as allowed by GitHub's terms or applicable law. Third-party materials remain subject to their own terms.
+
+`references/pinned_registration.py` was written by Gabriel Diaz-Aylwin. `src/gabriel_pinned_registration.py` implements the same registration approach and closely follows that reference. The raw airfoil coordinates come from the UIUC Airfoil Data Site.
+
 ## Repository structure
 
 ```text
